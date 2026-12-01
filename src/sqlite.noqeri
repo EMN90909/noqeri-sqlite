@@ -229,3 +229,9 @@ export function sqliteSumByTag(db: *SqliteDb, tag: []u8): int {
     }
     return sum
 }
+
+// Lite is the canonical package name; sqlite* remains source-compatible.
+export function liteStatement(sql: []u8): int { return sqliteClassifyStatement(sql) }
+export function liteBindCount(sql: []u8): usize { return sqliteCountPlaceholders(sql) }
+export function liteInsert(db: *SqliteDb, tag: []u8, value: int): u64 { return sqliteInsertRow(db, tag, value) }
+export function liteFind(db: *SqliteDb, rowId: u64, outValue: *int): bool { return sqliteSelectById(db, rowId, outValue) }
