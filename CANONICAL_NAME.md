@@ -1,4 +1,4 @@
-# Lite
+# noqeri-sqlite
 
 Canonical Noqeri ecosystem package for **SQLite bindings**.
 
