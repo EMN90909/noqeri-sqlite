@@ -1,0 +1,40 @@
+import "../src/provider.noqeri"
+function require(ok: bool): void { if !ok { print("NOQERI_TEST_FAILURE") } }
+function execute(handle: u64, sql: string): bool {
+    let s: u64 = 0 as u64
+    if dbPrepare(handle, sql, &s) != dbOk() { return false }
+    let result: i32 = dbStep(s)
+    let closed: i32 = dbFinalize(s)
+    return result == dbDone() && closed == dbOk()
+}
+function insert(handle: u64, value: i64): bool {
+    let s: u64 = 0 as u64
+    if dbPrepare(handle, "INSERT INTO items(value) VALUES (?)", &s) != dbOk() { return false }
+    let ok: bool = dbBindInt(s, 1 as i32, value) == dbOk()
+    if ok { ok = dbStep(s) == dbDone() }
+    let closed: i32 = dbFinalize(s)
+    return ok && closed == dbOk()
+}
+let db: u64 = 0 as u64
+let s: u64 = 0 as u64
+let value: i64 = 0 as i64
+require(dbOpen(".noqeri-provider-test.sqlite", &db, 2000 as i32) == dbOk())
+require(execute(db, "CREATE TABLE IF NOT EXISTS items(value INTEGER NOT NULL)"))
+require(execute(db, "DELETE FROM items"))
+require(dbBegin(db) == dbOk())
+require(insert(db, 42 as i64))
+require(dbCommit(db) == dbOk())
+require(dbBegin(db) == dbOk())
+require(insert(db, 77 as i64))
+require(dbRollback(db) == dbOk())
+require(dbClose(db) == dbOk())
+require(dbOpen(".noqeri-provider-test.sqlite", &db, 2000 as i32) == dbOk())
+require(dbPrepare(db, "SELECT value FROM items", &s) == dbOk())
+require(dbStep(s) == dbRow())
+require(dbColumnInt(s, 0 as i32, &value) == dbOk() && value == 42 as i64)
+require(dbStep(s) == dbDone())
+require(dbFinalize(s) == dbOk())
+require(dbPrepare(db, "SELECT 1; SELECT 2", &s) != dbOk())
+require(s == 0 as u64)
+require(dbClose(db) == dbOk())
+print("provider tests: OK")
