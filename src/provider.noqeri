@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+module noqeri.sqlite.provider
+@abi("C") extern function nq_sqlite_open(path: string, out: *u64, timeoutMs: i32): i32
+@abi("C") extern function nq_sqlite_close(handle: u64): i32
+@abi("C") extern function nq_sqlite_prepare(handle: u64, sql: string, out: *u64): i32
+@abi("C") extern function nq_sqlite_bind_i64(stmt: u64, index: i32, value: i64): i32
+@abi("C") extern function nq_sqlite_bind_text(stmt: u64, index: i32, value: *u8, n: usize): i32
+@abi("C") extern function nq_sqlite_bind_null(stmt: u64, index: i32): i32
+@abi("C") extern function nq_sqlite_step(stmt: u64): i32
+@abi("C") extern function nq_sqlite_reset(stmt: u64): i32
+@abi("C") extern function nq_sqlite_finalize(stmt: u64): i32
+@abi("C") extern function nq_sqlite_column_i64(stmt: u64, index: i32, out: *i64): i32
+@abi("C") extern function nq_sqlite_transaction(handle: u64, operation: i32): i32
+
+export function dbOk(): i32 { return 0 as i32 }
+export function dbRow(): i32 { return 100 as i32 }
+export function dbDone(): i32 { return 101 as i32 }
+export function dbOpen(path: string, out: *u64, timeoutMs: i32): i32 { return nq_sqlite_open(path, out, timeoutMs) }
+export function dbClose(handle: u64): i32 { return nq_sqlite_close(handle) }
+export function dbPrepare(handle: u64, sql: string, out: *u64): i32 { return nq_sqlite_prepare(handle, sql, out) }
+export function dbBindInt(stmt: u64, index: i32, value: i64): i32 { return nq_sqlite_bind_i64(stmt, index, value) }
+export function dbBindText(stmt: u64, index: i32, value: *u8, n: usize): i32 { return nq_sqlite_bind_text(stmt, index, value, n) }
+export function dbBindNull(stmt: u64, index: i32): i32 { return nq_sqlite_bind_null(stmt, index) }
+export function dbStep(stmt: u64): i32 { return nq_sqlite_step(stmt) }
+export function dbReset(stmt: u64): i32 { return nq_sqlite_reset(stmt) }
+export function dbFinalize(stmt: u64): i32 { return nq_sqlite_finalize(stmt) }
+export function dbColumnInt(stmt: u64, index: i32, out: *i64): i32 { return nq_sqlite_column_i64(stmt, index, out) }
+export function dbBegin(handle: u64): i32 { return nq_sqlite_transaction(handle, 0 as i32) }
+export function dbCommit(handle: u64): i32 { return nq_sqlite_transaction(handle, 1 as i32) }
+export function dbRollback(handle: u64): i32 { return nq_sqlite_transaction(handle, 2 as i32) }
